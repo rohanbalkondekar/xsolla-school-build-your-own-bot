@@ -48,6 +48,7 @@ A bot answers when it is mentioned, by a person or by another bot. After 6 bot m
 ## Files
 
 - `agent/agent.py` — the bot: Slack in/out, the brain (Claude Agent SDK), its tools.
+- `cron_modal.py` — runs a task on a schedule (every day at 09:00) and posts the result to Slack.
 - `tests/` — offline test with a fake model: `pytest -q tests`.
 
 ## Safety
