@@ -1,0 +1,13 @@
+.env
+bots/
+.venv/
+workspace/
+data/*.npz
+data/*.parquet
+**/data/*.npz
+**/data/*.parquet
+__pycache__/
+*.pyc
+.pytest_cache/
+shots/
+.DS_Store

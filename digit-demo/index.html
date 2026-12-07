@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How a model reads your digit</title>
+<style>
+/* fonts: system fallbacks */
+:root {
+  --xui-font-heading-b2b: 'Pilat', 'Aktiv Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --xui-font-body: 'Aktiv Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --xui-bg-primary: #ffffff;
+  --xui-bg-secondary: #f3f3f2;
+  --xui-bg-inverse: #000000;
+  --xui-bg-brand-primary: #80eaff;
+  --xui-bg-brand-secondary: #b2f2ff;
+  --xui-bg-neutral-secondary: #d7dee0;
+  --xui-content-primary: #000000;
+  --xui-content-secondary: rgba(0, 0, 0, 0.75);
+  --xui-content-tertiary: rgba(0, 0, 0, 0.6);
+  --xui-content-inverse: #ffffff;
+  --xui-content-brand-primary: #22a8c3;
+  --xui-content-success-primary: #30981b;
+  --xui-content-alert-primary: #e84f30;
+  --xui-border: #d7dee0;
+  --xui-radius-sm: 4px;
+  --xui-radius-lg: 12px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--xui-bg-secondary); color: var(--xui-content-primary); font-family: var(--xui-font-body); font-size: 16px; }
+main { max-width: 1440px; margin: 0 auto; padding: 24px 32px 32px; }
+h1 { font-family: var(--xui-font-heading-b2b); font-weight: 700; font-size: 32px; line-height: 38px; margin: 0 0 4px; }
+.sub { color: var(--xui-content-tertiary); margin: 0 0 20px; }
+.pipeline { display: grid; grid-template-columns: 1.15fr auto 1fr auto 1.1fr auto 1.25fr; gap: 12px; align-items: stretch; }
+.arrow { align-self: center; font-size: 28px; color: var(--xui-content-brand-primary); font-weight: 700; }
+.step { background: var(--xui-bg-primary); border-radius: var(--xui-radius-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.step h2 { font-family: var(--xui-font-heading-b2b); font-size: 18px; line-height: 24px; font-weight: 600; margin: 0; }
+.step h2 .n { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: var(--xui-bg-brand-primary); margin-right: 6px; font-size: 15px; }
+.hint { color: var(--xui-content-tertiary); font-size: 14px; line-height: 20px; margin: 0; }
+#pad { width: 100%; aspect-ratio: 1; background: #fff; border: 2px dashed var(--xui-border); border-radius: var(--xui-radius-sm); touch-action: none; cursor: crosshair; display: block; }
+button { font-family: var(--xui-font-body); font-size: 16px; font-weight: 600; border: 0; border-radius: var(--xui-radius-sm); padding: 10px 18px; cursor: pointer; background: var(--xui-bg-inverse); color: var(--xui-content-inverse); }
+button.secondary { background: var(--xui-bg-secondary); color: var(--xui-content-primary); }
+#seen { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--xui-border); display: block; background: #fff; }
+.modes { display: inline-flex; background: var(--xui-bg-primary); border-radius: var(--xui-radius-sm); padding: 4px; gap: 4px; margin-bottom: 16px; }
+.modes button { background: transparent; color: var(--xui-content-primary); }
+.modes button.on { background: var(--xui-bg-inverse); color: var(--xui-content-inverse); }
+.neighbors { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.nb { text-align: center; }
+.nb canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid var(--xui-border); display: block; }
+.nb b { display: block; font-family: var(--xui-font-heading-b2b); font-size: 22px; margin-top: 4px; }
+.nb small { color: var(--xui-content-tertiary); font-size: 11px; }
+.bars { display: grid; grid-template-columns: repeat(var(--cols, 10), 1fr); gap: 2px; height: 150px; align-items: end; }
+.bar { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bar .fill { width: 100%; background: var(--xui-bg-neutral-secondary); border-radius: 3px 3px 0 0; transition: height .25s; }
+.bar.win .fill { background: var(--xui-content-brand-primary); }
+.bar .v { font-size: 12px; color: var(--xui-content-tertiary); height: 16px; }
+.bar .d { font-size: var(--dsize, 14px); font-weight: 600; margin-top: 4px; }
+.answer { display: flex; align-items: center; gap: 16px; }
+.big { font-family: var(--xui-font-heading-b2b); font-weight: 800; font-size: 96px; line-height: 1; min-width: 70px; }
+.conf { font-size: 18px; line-height: 26px; }
+.train { margin-top: 16px; background: var(--xui-bg-primary); border-radius: var(--xui-radius-lg); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.train h2 { font-family: var(--xui-font-heading-b2b); font-size: 18px; margin: 0; }
+.train input[type=range] { width: 260px; accent-color: var(--xui-content-brand-primary); }
+.ticks { display: flex; justify-content: space-between; width: 260px; font-size: 12px; color: var(--xui-content-tertiary); }
+#nval { font-weight: 700; min-width: 48px; display: inline-block; }
+#trainInfo { font-size: 18px; }
+#trainInfo b { color: var(--xui-content-brand-primary); }
+.punch { margin-top: 20px; text-align: center; font-family: var(--xui-font-heading-b2b); font-size: 22px; font-weight: 600; }
+@media (max-width: 1100px) { .pipeline { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); justify-self: center; } }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">How a model reads your digit</h1>
+  <p class="sub" id="sub">Draw one digit (0–9) in the white box. Let go of the mouse and watch each step.</p>
+  <div class="modes"><button data-mode="digits" class="on">Digits 0–9</button><button data-mode="letters">Letters A–Z</button></div>
+
+  <section class="pipeline">
+    <div class="step">
+      <h2><span class="n">1</span>Your drawing</h2>
+      <canvas id="pad" width="280" height="280"></canvas>
+      <div><button id="clear" class="secondary">Clear</button></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <h2><span class="n">2</span>Shrunk to 28×28 pixels (what the model sees)</h2>
+      <canvas id="seen" width="28" height="28"></canvas>
+      <p class="hint">784 numbers from 0 (white) to 255 (black). That is all the model gets.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <h2><span class="n">3</span>Closest examples it has seen</h2>
+      <div class="neighbors" id="neighbors"></div>
+      <p class="hint">The 5 handwritten examples (from real people) whose 784 numbers are most like yours. Smaller distance = more alike.</p>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step">
+      <h2><span class="n">4</span>They vote</h2>
+      <div class="bars" id="bars"></div>
+      <div class="answer"><div class="big" id="big">?</div><div class="conf" id="conf">Draw to start.</div></div>
+    </div>
+  </section>
+
+  <section class="train">
+    <h2>Train</h2>
+    <div>
+      <div>Training examples: <span id="nval">–</span></div>
+      <input type="range" id="slider" min="0" max="3" step="1" value="3">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <button id="retrain">Retrain</button>
+    <div id="trainInfo">Loading…</div>
+  </section>
+
+  <p class="punch" id="punch">No rules. No idea what a 3 is. It just compares pixels.</p>
+</main>
+
+<script>
+const pad = document.getElementById('pad');
+const ctx = pad.getContext('2d');
+const TEXT = {
+  digits: { title: 'How a model reads your digit', sub: 'Draw one digit (0–9) in the white box. Let go of the mouse and watch each step.', punch: 'No rules. No idea what a 3 is. It just compares pixels.' },
+  letters: { title: 'How a model reads your letter', sub: 'Draw one letter (A–Z, capital or small) in the white box. Let go of the mouse and watch each step.', punch: 'No rules. No idea what an A is. It just compares pixels.' },
+};
+let mode = 'digits', labels = [...'0123456789'], sizes = [100, 1000, 10000, 60000], drawing = false, last = null;
+
+function blank() { return !ctx.getImageData(0, 0, pad.width, pad.height).data.some((v, i) => i % 4 === 0 && v < 255); }
+function clearPad() {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, pad.width, pad.height);
+  paint(document.getElementById('seen'), new Array(784).fill(0)); renderNeighbors([]); renderVotes(new Array(labels.length).fill(0), null);
+  document.getElementById('big').textContent = '?';
+  document.getElementById('conf').textContent = 'Draw to start.';
+}
+function pos(e) {
+  const r = pad.getBoundingClientRect();
+  const p = e.touches ? e.touches[0] : e;
+  return { x: (p.clientX - r.left) * pad.width / r.width, y: (p.clientY - r.top) * pad.height / r.height };
+}
+function line(a, b) {
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+}
+function start(e) { e.preventDefault(); drawing = true; last = pos(e); line(last, last); }
+function move(e) { if (!drawing) return; e.preventDefault(); const p = pos(e); line(last, p); last = p; }
+function end(e) { if (!drawing) return; drawing = false; predict(); }
+pad.addEventListener('mousedown', start); pad.addEventListener('mousemove', move);
+window.addEventListener('mouseup', end);
+pad.addEventListener('touchstart', start, { passive: false }); pad.addEventListener('touchmove', move, { passive: false });
+pad.addEventListener('touchend', end);
+document.getElementById('clear').onclick = clearPad;
+
+function paint(c, px) {  // 784 values, 0 = white, 255 = black ink
+  const t = c.getContext('2d'), im = t.createImageData(28, 28);
+  px.forEach((v, i) => { const g = 255 - v; im.data.set([g, g, g, 255], i * 4); });
+  t.putImageData(im, 0, 0);
+}
+function renderNeighbors(nbs) {
+  const el = document.getElementById('neighbors'); el.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const n = nbs[i], box = document.createElement('div'); box.className = 'nb';
+    const c = document.createElement('canvas'); c.width = c.height = 28; paint(c, n ? n.pixels : new Array(784).fill(0)); box.appendChild(c);
+    const b = document.createElement('b'); b.textContent = n ? n.label : '·'; box.appendChild(b);
+    const s = document.createElement('small'); s.textContent = n ? `distance ${n.distance}` : ''; box.appendChild(s);
+    el.appendChild(box);
+  }
+}
+function renderVotes(votes, winner) {
+  const el = document.getElementById('bars'); el.innerHTML = '';
+  el.style.setProperty('--cols', labels.length); el.style.setProperty('--dsize', labels.length > 10 ? '11px' : '14px');
+  votes.forEach((v, d) => {
+    const bar = document.createElement('div'); bar.className = 'bar' + (d === winner ? ' win' : '');
+    bar.innerHTML = `<span class="v">${v || ''}</span><div class="fill" style="height:${v / 5 * 110}px"></div><span class="d">${labels[d]}</span>`;
+    el.appendChild(bar);
+  });
+}
+async function predict() {
+  const res = await fetch('/api/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, image: pad.toDataURL('image/png') }) });
+  const r = await res.json();
+  if (r.error || r.empty) return;
+  paint(document.getElementById('seen'), r.pixels); renderNeighbors(r.neighbors); renderVotes(r.votes, r.winner);
+  document.getElementById('big').textContent = r.prediction;
+  document.getElementById('conf').innerHTML = `${r.votes[r.winner]} of 5 votes<br>${Math.round(r.confidence * 100)}% sure`;
+}
+
+const slider = document.getElementById('slider');
+const fmt = n => n.toLocaleString('en-US');
+function showN() { document.getElementById('nval').textContent = fmt(sizes[slider.value]); }
+function showModel(m) {
+  sizes = m.sizes; labels = m.labels; slider.max = sizes.length - 1;
+  document.getElementById('ticks').innerHTML = sizes.map(s => `<span>${s >= 1000 ? Math.round(s / 1000) + 'k' : s}</span>`).join('');
+  slider.value = Math.max(0, sizes.indexOf(m.n)); showN();
+  document.getElementById('trainInfo').innerHTML = `Trained on <b>${fmt(m.n)}</b> examples, <b>${Math.round(m.accuracy * 1000) / 10}%</b> right on ${fmt(m.test_size)} examples it never saw.`;
+}
+slider.oninput = showN;
+document.getElementById('retrain').onclick = async () => {
+  document.getElementById('trainInfo').textContent = 'Training…';
+  const r = await fetch('/api/train', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode, n: sizes[slider.value] }) });
+  showModel(await r.json());
+  if (!blank()) predict();
+};
+async function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  for (const k of ['title', 'sub', 'punch']) document.getElementById(k).textContent = TEXT[m][k];
+  showModel(await (await fetch('/api/model?mode=' + m)).json());
+  clearPad();
+}
+document.querySelectorAll('.modes button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode('digits');
+</script>
+</body>
+</html>

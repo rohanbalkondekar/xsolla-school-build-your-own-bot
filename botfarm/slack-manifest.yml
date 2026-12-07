@@ -1,0 +1,26 @@
+# api.slack.com/apps > Create New App > From a manifest > paste this. Change the name.
+display_information:
+  name: my-bot
+features:
+  app_home:
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+  bot_user:
+    display_name: my-bot
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - chat:write
+      - files:write
+      - channels:history
+      - groups:history
+      - im:history
+      - app_mentions:read
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.channels
+      - message.groups
+      - message.im
+  socket_mode_enabled: true

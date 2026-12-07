@@ -1,0 +1,8 @@
+.env
+bots/
+__pycache__/
+.venv/
+workspace/
+.pytest_cache/
+shots/
+hosted.env

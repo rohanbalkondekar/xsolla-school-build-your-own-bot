@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{BOT}} · bot</title>
+  <style>
+    /* ══════════════════════════════════════════════════════
+       fonts: system fallbacks
+       ══════════════════════════════════════════════════════ */
+
+    /* Pilat Wide (B2C headings) */
+
+    /* Pilat (B2B headings) */
+
+    /* Aktiv Grotesk (body, all contexts) */
+
+    
+    :root {
+      /* ── Font Stacks ── */
+      --xui-font-heading-b2b: 'Pilat', 'Aktiv Grotesk', 'Noto Sans', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --xui-font-heading-b2c: 'Pilat Wide', 'Aktiv Grotesk', 'Noto Sans', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --xui-font-body: 'Aktiv Grotesk', 'Noto Sans', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --xui-font-promo-heading: var(--xui-font-heading-b2c);
+      --xui-font-weight-promo-heading: 700;
+
+      /* ── Typography Scale — Font Size (B2B default; add .xui-context-b2c / .xui-context-paystation / .xui-context-presentation to <body> to switch) ── */
+      --xui-font-size-750: 64px;  /* display */
+      --xui-font-size-650: 56px;  /* h1 */
+      --xui-font-size-550: 48px;  /* h2 */
+      --xui-font-size-350: 32px;  /* h3 */
+      --xui-font-size-250: 24px;  /* h4 */
+      --xui-font-size-200: 20px;  /* h5 */
+      --xui-font-size-175: 18px;  /* body-lg */
+      --xui-font-size-150: 16px;  /* body-md */
+      --xui-font-size-125: 14px;  /* body-sm */
+      --xui-font-size-100: 12px;  /* body-xs */
+
+      /* ── Typography Scale — Line Height: Display / Heading ── */
+      --xui-lh-display-750: 78px;
+      --xui-lh-display-650: 68px;
+      --xui-lh-display-550: 58px;
+      --xui-lh-display-350: 38px;
+      --xui-lh-display-250: 28px;
+      --xui-lh-display-200: 24px;
+
+      /* ── Typography Scale — Line Height: Compact (single-line UI text) ── */
+      --xui-lh-compact-175: 24px;
+      --xui-lh-compact-150: 20px;
+      --xui-lh-compact-125: 18px;
+      --xui-lh-compact-100: 16px;
+
+      /* ── Typography Scale — Line Height: Text (paragraph / multi-line) ── */
+      --xui-lh-text-175: 26px;
+      --xui-lh-text-150: 22px;
+      --xui-lh-text-125: 20px;
+      --xui-lh-text-100: 18px;
+
+      /* ── Spacing / radius / shadows (shared) ── */
+      --xui-space-xs: 4px;
+      --xui-space-s: 8px;
+      --xui-space-m: 16px;
+      --xui-space-l: 24px;
+      --xui-space-xl: 32px;
+      /* ── Border Radius — Size scale (generic, use these in new code) ── */
+      --xui-radius-sm: 4px;
+      --xui-radius-md: 8px;
+      --xui-radius-lg: 12px;
+      --xui-radius-pill: 9999px;
+
+      /* ── Border Radius — Semantic aliases (kept for backward compat) ── */
+      --xui-radius-button: var(--xui-radius-sm);
+      --xui-radius-card: var(--xui-radius-lg);
+      --xui-radius-input: var(--xui-radius-sm);
+      --xui-radius-tag-sm: 2px;
+      --xui-radius-tag-lg: var(--xui-radius-sm);
+      --xui-radius-avatar-sm: var(--xui-radius-sm);
+      --xui-radius-avatar-lg: var(--xui-radius-md);
+      --xui-radius-avatar-circle: var(--xui-radius-pill);
+      --xui-radius-popover: var(--xui-radius-md);
+      --xui-shadow-active: 0px 1px 2px rgba(7,7,8,0.2), 0px 1px 3px 1px rgba(7,7,8,0.1);
+      --xui-shadow-surface: 0px 1px 2px rgba(7,7,8,0.2), 0px 2px 6px 2px rgba(7,7,8,0.1);
+      --xui-shadow-surface-hover: 0px 4px 8px 3px rgba(7,7,8,0.1), 0px 1px 3px rgba(7,7,8,0.2);
+      --xui-shadow-popover: 0px 6px 10px 4px rgba(7,7,8,0.1), 0px 2px 3px rgba(7,7,8,0.2);
+      --xui-shadow-modal: 0px 8px 12px 6px rgba(7,7,8,0.1), 0px 4px 4px rgba(7,7,8,0.2);
+
+      /* ── Background ── */
+      --xui-bg-primary: #ffffff;
+      --xui-bg-secondary: #f3f3f2;
+      --xui-bg-inverse: #000000;
+      --xui-bg-brand-primary: #80eaff;
+      --xui-bg-brand-secondary: #b2f2ff;
+      --xui-bg-brand-extra-primary: #cef655;
+      --xui-bg-brand-extra-secondary: #dfff80;
+      --xui-bg-success-primary: #95ff80;
+      --xui-bg-success-secondary: #bfffb2;
+      --xui-bg-warning-primary: #ffc380;
+      --xui-bg-warning-secondary: #ffdbb2;
+      --xui-bg-alert-primary: #e84f30;
+      --xui-bg-alert-secondary: #ffbfb2;
+      --xui-bg-neutral-primary: #99aeb2;
+      --xui-bg-neutral-secondary: #d7dee0;
+
+      /* ── Content ── */
+      --xui-content-primary: #000000;
+      --xui-content-secondary: rgba(0, 0, 0, 0.75);
+      --xui-content-tertiary: rgba(0, 0, 0, 0.6);
+      --xui-content-inverse: #ffffff;
+      --xui-content-brand-primary: #22a8c3;
+      --xui-content-brand-secondary: #31cae8;
+      --xui-content-brand-extra-primary: #79971b;
+      --xui-content-brand-extra-secondary: #9bc323;
+      --xui-content-success-primary: #30981b;
+      --xui-content-success-secondary: #3dc322;
+      --xui-content-warning-primary: #c37822;
+      --xui-content-warning-secondary: #f6ab55;
+      --xui-content-alert-primary: #e84f30;
+      --xui-content-alert-secondary: #f67055;
+      --xui-content-neutral-primary: #34474b;
+      --xui-content-neutral-secondary: #607f85;
+      --xui-content-on-brand: #000000;
+      --xui-content-on-brand-extra: #ffffff; 
+      --xui-content-on-success: #000000;
+      --xui-content-on-warning: #000000;
+      --xui-content-on-alert: #ffffff;
+      --xui-content-on-neutral: #ffffff;
+      --xui-content-static-light: #ffffff;
+      --xui-content-static-dark: #000000;
+
+      /* Same lime primary as Dark — dark label on filled chip (Tag, Badge, GameCard loot best/better). */
+      --xui-content-on-bg-brand-extra-primary: var(--xui-content-static-dark);
+      --xui-game-card-loot-fg: var(--xui-content-on-bg-brand-extra-primary);
+      /* Good tier: lime + black mix → dark fill → light text. */
+      --xui-game-card-loot-fg-good: var(--xui-content-static-light);
+
+      /* ── Border ── */
+      --xui-border-primary: #000000;
+      --xui-border-secondary: rgba(0, 0, 0, 0.1);
+      --xui-border-inverse: rgba(255, 255, 255, 0.15);
+      --xui-border-brand: #31cae8;
+      --xui-border-brand-extra: #bae831;
+      --xui-border-success: #50e831; /* corrected from stale #30981b */
+      --xui-border-warning: #e89331;
+      --xui-border-alert: #e84f30;
+      --xui-border-neutral: #7b989d; /* corrected from stale placeholder #3d22c3 */
+
+      /* ── Overlay ── */
+      --xui-overlay-mono: rgba(0, 0, 0, 0.05);
+      --xui-overlay-brand: rgba(128, 234, 255, 0.3);
+      --xui-overlay-brand-extra: rgba(206, 246, 85, 0.3);
+      --xui-overlay-success: rgba(149, 255, 128, 0.24);
+      --xui-overlay-warning: rgba(255, 195, 128, 0.28);
+      --xui-overlay-alert: rgba(232, 79, 48, 0.24);
+      --xui-overlay-neutral: rgba(96, 127, 133, 0.24);
+
+      /* ── Layer ── */
+      --xui-layer-scrim: rgba(0, 0, 0, 0.75);
+      --xui-layer-float: rgba(255, 255, 255, 0.8);
+
+      /* ── Control: Brand ── */
+      --xui-ctrl-brand-primary-bg: #80eaff;
+      --xui-ctrl-brand-primary-bg-hover: #b2f2ff;
+      --xui-ctrl-brand-primary-bg-press: #55dcf6;
+      --xui-ctrl-brand-primary-bg-disable: #cccccc;
+      --xui-ctrl-brand-primary-border: #31cae8;
+      --xui-ctrl-brand-primary-border-hover: #55dcf6;
+      --xui-ctrl-brand-secondary-bg: #ccf6ff;
+      --xui-ctrl-brand-secondary-bg-hover: #e5fbff;
+      --xui-ctrl-brand-secondary-bg-press: #b2f2ff;
+      --xui-ctrl-brand-secondary-border: #80eaff;
+      --xui-ctrl-brand-secondary-border-hover: #b2f2ff;
+      --xui-ctrl-brand-tertiary-bg: rgba(255, 255, 255, 0);
+      --xui-ctrl-brand-tertiary-bg-hover: #e5fbff;
+      --xui-ctrl-brand-tertiary-bg-press: #ccf6ff;
+      --xui-ctrl-brand-ghost-bg: rgba(0, 0, 0, 0);
+      --xui-ctrl-brand-ghost-bg-hover: rgba(34, 168, 195, 0.04);
+      --xui-ctrl-brand-ghost-bg-press: rgba(34, 168, 195, 0.08);
+      --xui-ctrl-brand-ghost-border: rgba(34, 168, 195, 0.1);
+      --xui-ctrl-brand-ghost-border-hover: rgba(34, 168, 195, 0.16);
+      --xui-ctrl-brand-text-primary: #000000;
+      --xui-ctrl-brand-text-secondary: #000000;
+      --xui-ctrl-brand-text-tertiary: #1b8398;
+      --xui-ctrl-brand-text-ghost: #22a8c3;
+      --xui-ctrl-brand-text-disable: #999999;
+
+      /* ── Control: Mono ── */
+      --xui-ctrl-mono-primary-bg: #141d1f;
+      --xui-ctrl-mono-primary-bg-hover: #233134;
+      --xui-ctrl-mono-primary-bg-press: #000000;
+      --xui-ctrl-mono-secondary-bg: #dadbd7;
+      --xui-ctrl-mono-secondary-bg-hover: #e6e7e4;
+      --xui-ctrl-mono-secondary-bg-press: #c1c2bc;
+      --xui-ctrl-mono-secondary-border: #c1c2bc;
+      --xui-ctrl-mono-secondary-border-hover: #dadbd7;
+      --xui-ctrl-mono-tertiary-bg: rgba(255, 255, 255, 0);
+      --xui-ctrl-mono-tertiary-bg-hover: #f3f3f2;
+      --xui-ctrl-mono-tertiary-bg-press: #e6e7e4;
+      --xui-ctrl-mono-ghost-bg: rgba(0, 0, 0, 0);
+      --xui-ctrl-mono-ghost-bg-hover: rgba(0, 0, 0, 0.04);
+      --xui-ctrl-mono-ghost-bg-press: rgba(0, 0, 0, 0.08);
+      --xui-ctrl-mono-ghost-border: rgba(0, 0, 0, 0.1);
+      --xui-ctrl-mono-ghost-border-hover: rgba(0, 0, 0, 0.16);
+      --xui-ctrl-mono-text-primary: #ffffff;
+      --xui-ctrl-mono-text-secondary: #000000;
+      --xui-ctrl-mono-text-tertiary: #000000;
+      --xui-ctrl-mono-text-ghost: #000000;
+      --xui-ctrl-mono-text-disable: rgba(0, 0, 0, 0.4);
+
+      /* ── Control: Alert ── */
+      --xui-ctrl-alert-primary-bg: #e84f30;
+      --xui-ctrl-alert-primary-bg-hover: #f67055;
+      --xui-ctrl-alert-primary-bg-press: #c33d22;
+      --xui-ctrl-alert-secondary-bg: rgba(232, 79, 48, 0.4);
+      --xui-ctrl-alert-secondary-bg-hover: rgba(246, 112, 85, 0.4);
+      --xui-ctrl-alert-secondary-bg-press: rgba(195, 61, 34, 0.4);
+      --xui-ctrl-alert-tertiary-bg: rgba(255, 43, 0, 0);
+      --xui-ctrl-alert-tertiary-bg-hover: rgba(255, 85, 51, 0.07);
+      --xui-ctrl-alert-tertiary-bg-press: rgba(204, 34, 0, 0.12);
+      --xui-ctrl-alert-ghost-bg: rgba(0, 0, 0, 0);
+      --xui-ctrl-alert-ghost-bg-hover: rgba(195, 61, 34, 0.04);
+      --xui-ctrl-alert-ghost-bg-press: rgba(195, 61, 34, 0.08);
+      --xui-ctrl-alert-ghost-border: rgba(195, 61, 34, 0.1);
+      --xui-ctrl-alert-ghost-border-hover: rgba(195, 61, 34, 0.16);
+      --xui-ctrl-alert-text-primary: #ffffff;
+      --xui-ctrl-alert-text-secondary: #000000;
+      --xui-ctrl-alert-text-tertiary: #c33d22;
+      --xui-ctrl-alert-text-ghost: #c33d22;
+      --xui-ctrl-alert-text-disable: #999999;
+
+      /* ── Control: BrandExtra ── */
+      --xui-ctrl-brand-extra-primary-bg: #bae831;
+      --xui-ctrl-brand-extra-primary-bg-hover: #cef655;
+      --xui-ctrl-brand-extra-primary-bg-press: #9bc323;
+      --xui-ctrl-brand-extra-secondary-bg: rgba(186, 232, 49, 0.4);
+      --xui-ctrl-brand-extra-secondary-bg-hover: rgba(206, 246, 85, 0.4);
+      --xui-ctrl-brand-extra-secondary-bg-press: rgba(186, 232, 49, 0.4);
+      --xui-ctrl-brand-extra-tertiary-bg: rgba(186, 232, 49, 0);
+      --xui-ctrl-brand-extra-tertiary-bg-hover: rgba(206, 246, 85, 0.07);
+      --xui-ctrl-brand-extra-tertiary-bg-press: rgba(186, 232, 49, 0.12);
+      --xui-ctrl-brand-extra-ghost-bg: rgba(0, 0, 0, 0);
+      --xui-ctrl-brand-extra-ghost-bg-hover: rgba(121, 151, 27, 0.04);
+      --xui-ctrl-brand-extra-ghost-bg-press: rgba(121, 151, 27, 0.08);
+      --xui-ctrl-brand-extra-ghost-border: rgba(121, 151, 27, 0.1);
+      --xui-ctrl-brand-extra-ghost-border-hover: rgba(121, 151, 27, 0.16);
+      --xui-ctrl-brand-extra-text-primary: #ffffff; 
+      --xui-ctrl-brand-extra-text-secondary: #000000;
+      --xui-ctrl-brand-extra-text-tertiary: #79971b;
+      --xui-ctrl-brand-extra-text-ghost: #79971b;
+      --xui-ctrl-brand-extra-text-disable: #999999;
+
+      /* ── Control: Input ── */
+      --xui-ctrl-input-bg: rgba(0, 0, 0, 0.08);
+      --xui-ctrl-input-bg-hover: rgba(0, 0, 0, 0.15);
+      --xui-ctrl-input-bg-disable: rgba(0, 0, 0, 0.2);
+      --xui-ctrl-input-border: rgba(0, 0, 0, 0.1);
+      --xui-ctrl-input-border-hover: rgba(0, 0, 0, 0.15);
+      --xui-ctrl-input-border-disable: rgba(0, 0, 0, 0);
+      --xui-ctrl-input-text: #000000;
+      --xui-ctrl-input-placeholder: rgba(0, 0, 0, 0.6);
+      --xui-ctrl-input-text-disable: rgba(5, 5, 5, 0.36);
+
+      /* ── Control: Focus ── */
+      --xui-ctrl-focus-bg: #ffffff;
+      --xui-ctrl-focus-border: #31cae8;
+
+      /* ── Control: AppButton ── */
+      --xui-ctrl-app-btn-bg: #dadbd7;
+      --xui-ctrl-app-btn-bg-hover: #c1c2bc;
+      --xui-ctrl-app-btn-bg-press: #a8aaa2;
+      --xui-ctrl-app-btn-border: #c1c2bc;
+      --xui-ctrl-app-btn-border-hover: #a8aaa2;
+      --xui-ctrl-app-btn-text: #000000;
+
+      /* ── Control: Link ── */
+      --xui-ctrl-text-disable: rgba(0, 0, 0, 0.4);
+      --xui-ctrl-link-primary: #1b8398;
+      --xui-ctrl-link-primary-hover: #22a8c3;
+      --xui-ctrl-link-secondary: #9bc323;
+      --xui-ctrl-link-secondary-hover: #bae831;
+
+      /* ── Control: Check ── */
+      --xui-ctrl-check-bg: #ccf6ff;
+      --xui-ctrl-check-bg-hover: #e5fbff;
+      --xui-ctrl-check-bg-disable: rgba(0, 0, 0, 0.25);
+      --xui-ctrl-check-border: #80eaff;
+      --xui-ctrl-check-border-hover: #b2f2ff;
+      --xui-ctrl-check-icon: #000000;
+
+      
+      --xui-ctrl-switch-bg: #d7dee0; 
+      --xui-ctrl-switch-bg-hover: #c0cacd; 
+      --xui-ctrl-switch-bg-disable: rgba(0,0,0,0.15); 
+      --xui-ctrl-switch-border: rgba(0,0,0,0.1); 
+      --xui-ctrl-switch-border-hover: rgba(0,0,0,0.15); 
+
+      /* ── Control: Knob ── */
+      --xui-ctrl-knob-bg: #000000;
+      --xui-ctrl-knob-bg-hover: #233134;
+      --xui-ctrl-knob-bg-inactive: #000000;
+
+      /* ── Control: Faint ── */
+      --xui-ctrl-faint-bg: rgba(0, 0, 0, 0.15);
+      --xui-ctrl-faint-bg-hover: rgba(0, 0, 0, 0.2);
+      --xui-ctrl-faint-border: rgba(0, 0, 0, 0.1);
+      --xui-ctrl-faint-border-hover: rgba(0, 0, 0, 0.15);
+
+      /* ── Control: Segmented ── */
+      --xui-ctrl-segmented-bg: rgba(0, 0, 0, 0.08);
+      --xui-ctrl-segmented-bg-hover: rgba(0, 0, 0, 0.08);
+      --xui-ctrl-segmented-bg-active: #ffffff;
+      --xui-ctrl-segmented-text: #000000;
+      --xui-ctrl-segmented-text-disable: rgba(0, 0, 0, 0.4);
+
+      /* ── Control: ToggleButton ── */
+      --xui-ctrl-toggle-bg: rgba(0, 0, 0, 0.08);
+      --xui-ctrl-toggle-bg-hover: rgba(0, 0, 0, 0.15);
+      --xui-ctrl-toggle-bg-active: #ccf6ff;
+      --xui-ctrl-toggle-border: rgba(0, 0, 0, 0.1);
+      --xui-ctrl-toggle-border-active: #80eaff;
+      --xui-ctrl-toggle-text: #000000;
+      --xui-ctrl-toggle-text-active: #000000;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Typography Context Overrides
+       Add class to <body> (or a wrapper div) to activate:
+         class="xui-context-b2c"          — Pilat Wide, bold headings
+         class="xui-context-paystation"   — compact payment UI scale
+         class="xui-context-presentation" — large-scale display sizes
+       Only values that differ from B2B default are listed.
+       ══════════════════════════════════════════════════════ */
+
+    .xui-context-b2c {
+      --xui-font-size-750: 48px;
+      --xui-font-size-650: 40px;
+      --xui-font-size-550: 32px;
+      --xui-font-size-350: 28px;
+      --xui-lh-display-750: 58px;
+      --xui-lh-display-650: 48px;
+      --xui-lh-display-550: 38px;
+      --xui-lh-display-350: 34px;
+    }
+
+    .xui-context-paystation {
+      --xui-font-size-750: 40px;
+      --xui-font-size-650: 28px;
+      --xui-font-size-550: 24px;
+      --xui-font-size-350: 20px;
+      --xui-font-size-250: 18px;
+      --xui-font-size-200: 16px;
+      --xui-font-size-175: 16px;
+      --xui-font-size-150: 14px;
+      --xui-font-size-125: 12px;
+      --xui-font-size-100: 10px;
+      --xui-lh-display-750: 48px;
+      --xui-lh-display-650: 34px;
+      --xui-lh-display-550: 28px;
+      --xui-lh-display-350: 24px;
+      --xui-lh-display-250: 22px;
+      --xui-lh-display-200: 20px;
+      --xui-lh-compact-175: 20px;
+      --xui-lh-compact-150: 18px;
+      --xui-lh-compact-125: 16px;
+      --xui-lh-compact-100: 14px;
+      --xui-lh-text-175: 22px;
+      --xui-lh-text-150: 20px;
+      --xui-lh-text-125: 18px;
+      --xui-lh-text-100: 14px;
+    }
+
+    .xui-context-presentation {
+      --xui-font-size-350: 40px;
+      --xui-font-size-250: 32px;
+      --xui-font-size-200: 28px;
+      --xui-font-size-175: 24px;
+      --xui-font-size-150: 20px;
+      --xui-font-size-125: 18px;
+      --xui-font-size-100: 16px;
+      --xui-lh-display-350: 48px;
+      --xui-lh-display-250: 38px;
+      --xui-lh-display-200: 34px;
+      --xui-lh-compact-175: 30px;
+      --xui-lh-compact-150: 26px;
+      --xui-lh-compact-125: 24px;
+      --xui-lh-compact-100: 20px;
+      --xui-lh-text-175: 34px;
+      --xui-lh-text-150: 28px;
+      --xui-lh-text-125: 26px;
+      --xui-lh-text-100: 22px;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       CSS Reset & Base Styles
+       ══════════════════════════════════════════════════════ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--xui-font-body);
+      font-size: var(--xui-font-size-150);
+      line-height: var(--xui-lh-compact-150);
+      font-weight: 400;
+      color: var(--xui-content-primary);
+      background-color: var(--xui-bg-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       Component Styles — injected per page
+       ══════════════════════════════════════════════════════ */
+
+    /* Bot UI: a single page. */
+    html, body { height: 100%; margin: 0; }
+    body { display: flex; overflow: hidden; background: var(--xui-bg-secondary); }
+    [hidden] { display: none !important; }
+    .bar { min-height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 12px;
+      padding: 12px 20px; border-bottom: 1px solid #d7dee0; background: white; }
+    #chat { flex: 0 0 var(--split, 42%); min-width: 0; display: flex; flex-direction: column; background: white; }
+    #chat h1 { font-family: var(--xui-font-heading-b2b); font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
+    .sub { color: #525c60; font-size: 14px; }
+    #toggle { margin-left: auto; flex-shrink: 0; }
+    .dot { width: 9px; height: 9px; flex-shrink: 0; border-radius: 50%; background: #607f85; }
+    .dot.on { background: #237815; } .dot.off { background: #b83921; }
+    #divider { flex: 0 0 12px; cursor: col-resize; touch-action: none; position: relative; background: #edf0f0; }
+    #divider::after { content: ''; position: absolute; width: 4px; height: 44px; border-radius: 4px;
+      background: #607f85; left: 4px; top: calc(50% - 22px); }
+    #divider:hover, #divider:focus-visible { background: #80eaff; }
+    body.dragging { cursor: col-resize; user-select: none; }
+    body.dragging iframe { pointer-events: none; }
+    body.collapsed #chat { flex: 1; }
+    body.collapsed #screen, body.collapsed #divider { display: none; }
+    #log { flex: 1; min-height: 0; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+    #empty { margin: auto; color: #525c60; text-align: center; line-height: 1.6; }
+    #empty strong { display: block; font-size: 22px; color: #141d1f; margin-bottom: 8px; }
+    .m { padding: 12px 16px; border-radius: 16px; max-width: 90%; flex-shrink: 0; overflow-wrap: anywhere;
+      font-size: 17px; line-height: 1.55; }
+    .you { align-self: flex-end; background: #80eaff; color: black; white-space: pre-wrap; border-bottom-right-radius: 4px; }
+    .bot { align-self: flex-start; background: #f3f3f2; color: black; border-bottom-left-radius: 4px; }
+    .bot p + p, .bot pre, .bot ul, .bot ol { margin-top: 10px; }
+    .bot ul, .bot ol { padding-left: 24px; }
+    a { color: #096579; text-decoration: underline; text-underline-offset: 3px; }
+    code { font-family: ui-monospace, Menlo, monospace; font-size: .9em; background: #e2e8e9; padding: 2px 4px; border-radius: 4px; }
+    pre { max-width: 100%; overflow: auto; padding: 12px; border-radius: 8px; background: #e2e8e9; white-space: pre; }
+    pre code { padding: 0; background: none; }
+    .ev { align-self: flex-start; max-width: 100%; flex-shrink: 0; color: #465359; font-size: 14px; }
+    details { width: 100%; border: 1px solid #c4ced0; border-radius: 8px; background: white; }
+    summary { padding: 8px 12px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+    summary::before { content: '▸'; flex-shrink: 0; } details[open] summary::before { content: '▾'; }
+    summary span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: ui-monospace, Menlo, monospace; }
+    details pre { margin: 0 8px 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .thumbnail { display: block; border: 1px solid #c4ced0; padding: 4px; border-radius: 8px; background: white; cursor: zoom-in; }
+    .thumbnail img { display: block; width: 200px; max-width: 100%; border-radius: 4px; }
+    .thumbnail span { display: block; font-size: 13px; padding: 4px; color: #465359; }
+    form { flex-shrink: 0; padding: 16px 20px; border-top: 1px solid #d7dee0; }
+    .compose { display: flex; align-items: flex-end; gap: 10px; }
+    textarea { flex: 1; min-width: 0; min-height: 72px; max-height: 180px; resize: vertical; padding: 12px;
+      font: inherit; line-height: 1.5; color: black; background: white; border: 1px solid #899da2; border-radius: 8px; }
+    textarea::placeholder { color: #526166; }
+    :focus-visible { outline: 3px solid #096579; outline-offset: 3px; }
+    .hint { font-size: 13px; color: #525c60; margin-top: 8px; min-height: 20px; }
+    #working { color: #164e59; font-weight: 600; }
+    .btn { min-height: 40px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer; border: 0;
+      border-radius: 6px; background: #141d1f; color: white; }
+    .btn:hover { background: #34474b; } .btn:disabled { background: #d7dee0; color: #465359; cursor: wait; }
+    .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 14px; }
+    .secondary { background: #e6eaea; color: #141d1f; } .secondary:hover { background: #cddadd; }
+    #screen { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    #bar { font-size: 14px; color: #465359; flex-wrap: wrap; gap: 8px 12px; }
+    #bar .ttl { font-weight: 600; color: black; }
+    #bar .pv { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 120px; }
+    #bar .btn { margin-left: auto; flex-shrink: 0; }
+    iframe { width: 100%; flex: 1; min-height: 0; border: 0; background: #d7dee0; }
+    dialog { margin: auto; max-width: 94vw; max-height: 94vh; padding: 12px; border: 0; border-radius: 12px; background: white; }
+    dialog::backdrop { background: rgba(0,0,0,.75); }
+    dialog img { display: block; max-width: 90vw; max-height: 80vh; margin-top: 12px; }
+    @media (max-width: 800px) { .sub { display: none; } .bar { padding: 10px 12px; } #log { padding: 16px; } }
+    @media (max-width: 600px) { body { flex-direction: column; } #chat { flex: 1; min-height: 0; } #divider { display: none; }
+      #screen { flex: 0 0 35%; min-height: 0; } .m { max-width: 95%; } }
+  </style>
+</head>
+<body>
+<section id="chat" aria-label="Chat">
+  <header class="bar"><span class="dot" id="dot"></span><h1 id="name">{{BOT}}</h1><span class="sub">Xsolla School</span><button id="toggle" class="btn btn-sm secondary" aria-controls="screen" aria-expanded="true">Hide live view</button></header>
+  <div id="log" role="log" aria-label="Conversation" aria-live="polite"><div id="empty"><strong>What shall we build?</strong>Ask your bot a question or give it a task.<br>Follow along in the live view.</div></div>
+  <form id="f"><div class="compose"><textarea id="t" rows="2" aria-label="Message your bot" aria-describedby="input-hint" placeholder="Ask your bot…" autofocus></textarea><button class="btn" id="send">Send</button></div><div class="hint"><span id="input-hint">Enter to send · Shift+Enter for a new line</span><span id="working" role="status" hidden>Working…</span></div></form>
+</section>
+<div id="divider" role="separator" tabindex="0" aria-label="Resize chat and live view" aria-orientation="vertical" aria-controls="chat screen" aria-valuemin="28" aria-valuemax="72" aria-valuenow="42" title="Drag to resize. Double-click to reset. Arrow keys also resize."></div>
+<section id="screen" aria-label="Live view"><div class="bar" id="bar">Starting the bot's computer (first start takes about a minute)…</div><iframe id="v" title="Bot's live computer"></iframe></section>
+<dialog id="zoom" aria-label="Screenshot"><button id="close-zoom" class="btn btn-sm">Close screenshot</button><img id="zimg" alt="Bot screenshot enlarged"></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const log=$('log'), dot=$('dot'), divider=$('divider');
+const scrollBottom=()=>{log.scrollTop=log.scrollHeight;};
+function add(cls,html){$('empty')?.remove();const d=document.createElement('div');d.className=cls;d.innerHTML=html;log.appendChild(d);scrollBottom();return d;}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// Escape before parsing. Only create known tags; never accept raw HTML or executable links.
+function inline(s){
+  const tokens=/(`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s<>]+?\)|\*\*[^*\n]+\*\*)/g;
+  return s.split(tokens).map(part=>{
+    if(part.startsWith('`')&&part.endsWith('`'))return '<code>'+part.slice(1,-1)+'</code>';
+    const link=part.match(/^\[([^\]\n]+)\]\((https?:\/\/[^\s<>]+)\)$/);
+    if(link)return '<a href="'+link[2]+'" target="_blank" rel="noopener noreferrer">'+link[1]+'</a>';
+    if(part.startsWith('**')&&part.endsWith('**'))return '<strong>'+part.slice(2,-2)+'</strong>';
+    return part;
+  }).join('');
+}
+function md(text){
+  const lines=esc(text).replace(/\r\n?/g,'\n').split('\n');let html='', list='', paragraph=[], code=null;
+  const flush=()=>{if(paragraph.length){html+='<p>'+paragraph.map(inline).join('<br>')+'</p>';paragraph=[];}};
+  const closeList=()=>{if(list){html+='</'+list+'>';list='';}};
+  for(const line of lines){
+    if(/^\s*```/.test(line)){flush();closeList();if(code===null)code=[];else{html+='<pre><code>'+code.join('\n')+'</code></pre>';code=null;}continue;}
+    if(code!==null){code.push(line);continue;}
+    const item=line.match(/^\s*(?:([-*])|\d+\.)\s+(.+)$/);
+    if(item){flush();const tag=item[1]?'ul':'ol';if(list!==tag){closeList();list=tag;html+='<'+tag+'>';}html+='<li>'+inline(item[2])+'</li>';}
+    else {closeList();if(!line.trim())flush();else paragraph.push(line);}
+  }
+  flush();closeList();if(code!==null)html+='<pre><code>'+code.join('\n')+'</code></pre>';return html;
+}
+let split=42;
+try {const saved=Number(localStorage.getItem('bot-chat-split'));if(saved>=28&&saved<=72)split=saved;}catch(_){}
+function setSplit(value){split=Math.max(28,Math.min(72,value));document.body.style.setProperty('--split',split+'%');divider.setAttribute('aria-valuenow',Math.round(split));try{localStorage.setItem('bot-chat-split',split);}catch(_){}}
+setSplit(split);
+divider.onpointerdown=e=>{if(e.button!==0)return;divider.setPointerCapture(e.pointerId);document.body.classList.add('dragging');};
+divider.onpointermove=e=>{if(divider.hasPointerCapture(e.pointerId))setSplit(e.clientX/document.body.clientWidth*100);};
+function endDrag(){document.body.classList.remove('dragging');}
+divider.onpointerup=e=>{if(divider.hasPointerCapture(e.pointerId))divider.releasePointerCapture(e.pointerId);endDrag();};
+divider.onlostpointercapture=endDrag;divider.onpointercancel=endDrag;
+divider.ondblclick=()=>setSplit(42);
+divider.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){e.preventDefault();setSplit(e.key==='Home'?42:split+(e.key==='ArrowLeft'?-2:2));}};
+$('toggle').onclick=()=>{const hidden=document.body.classList.toggle('collapsed');$('toggle').textContent=hidden?'Show live view':'Hide live view';$('toggle').setAttribute('aria-expanded',String(!hidden));};
+$('close-zoom').onclick=()=>$('zoom').close();
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close();};
+function showEvent(ev){
+  if(ev.kind==='screenshot'){
+    if(typeof ev.data!=='string'||!/^[A-Za-z0-9+/=\s]+$/.test(ev.data))return;
+    const d=add('ev','<button class="thumbnail" type="button" aria-label="Enlarge screenshot"><img alt="Bot screenshot"><span>Click to enlarge</span></button>');
+    const img=d.querySelector('img');img.onload=scrollBottom;img.src='data:image/png;base64,'+ev.data;
+    d.querySelector('button').onclick=()=>{$('zimg').src=img.src;$('zoom').showModal();};
+  } else if(ev.kind==='tool'){
+    const args=typeof ev.data==='string'?ev.data:JSON.stringify(ev.data,null,2);
+    add('ev','<details><summary><span>⚙ '+esc(args.replace(/^(\S+)\s+/, '$1 · '))+'</span></summary><pre>'+esc(args)+'</pre></details>');
+  }
+}
+function safeUrl(value){return typeof value==='string'&&/^https?:\/\//i.test(value)?value:null;}
+async function json(url,options){const r=await fetch(url,options);if(!r.ok)throw new Error('Request failed ('+r.status+')');return r.json();}
+async function wake(){
+  try{const l=await json('/links'), live=safeUrl(l.live_view), preview=safeUrl(l.preview);const src=live||'about:blank';if($('v').src!==src)$('v').src=src;
+    dot.className='dot '+(live?'on':'off');
+    $('bar').innerHTML='<span class="ttl">Live view</span>'+(live?'<a target="_blank" rel="noopener noreferrer" href="'+esc(live)+'">Open ↗</a>':'<span>Local mode</span>')+
+      '<span class="pv">Preview: '+(preview?'<a target="_blank" rel="noopener noreferrer" href="'+esc(preview)+'">'+esc(preview)+'</a>':esc(l.preview||'Not available'))+'</span><button class="btn btn-sm" id="wake">Wake screen</button>';
+  }catch(err){dot.className='dot off';$('bar').innerHTML='<span class="ttl">Cannot reach the bot’s computer</span><button class="btn btn-sm" id="wake">Wake screen</button>';}
+  $('wake').onclick=wake;
+}
+wake();
+let busy=false;
+$('t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)$('f').requestSubmit();}};
+$('f').onsubmit=async e=>{
+  e.preventDefault();const t=$('t'), text=t.value.trim();if(busy||!text)return;
+  busy=true;t.value='';$('send').disabled=true;$('working').hidden=false;$('input-hint').hidden=true;log.setAttribute('aria-busy','true');
+  add('m you',esc(text));
+  try{
+    let r=await json('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+    if(r.job){const job=r.job;do{await new Promise(resolve=>setTimeout(resolve,2000));r=await json('/job/'+encodeURIComponent(job));}while(!r.done);}
+    for(const ev of r.events||[])showEvent(ev);
+    add('m bot',md(r.reply||'No reply received.'));if(r.events?.length)wake();
+  }catch(err){add('m bot',esc('Could not get a reply: '+err.message));}
+  finally{busy=false;$('send').disabled=false;$('working').hidden=true;$('input-hint').hidden=false;log.setAttribute('aria-busy','false');scrollBottom();t.focus();}
+};
+</script>
+</body>
+</html>
